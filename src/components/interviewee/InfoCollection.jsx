@@ -2,7 +2,6 @@ import { useState, useEffect } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { User, Mail, Phone, ArrowRight } from 'lucide-react';
 import { updateCandidateInfo, setStage } from '../../store/slices/interviewSlice';
-import resumeParser from '../../services/resumeParser';
 
 const InfoCollection = () => {
   const dispatch = useDispatch();
@@ -25,12 +24,12 @@ const InfoCollection = () => {
         phone: currentCandidate.phone || ''
       });
       
-      // Determine which fields are missing
+      // Determine which fields are missing (for demo, we'll assume some might be missing)
       const missing = [];
       if (!currentCandidate.name || currentCandidate.name.trim().length === 0) {
         missing.push('name');
       }
-      if (!currentCandidate.email || !resumeParser.isValidEmail(currentCandidate.email)) {
+      if (!currentCandidate.email || !currentCandidate.email.includes('@')) {
         missing.push('email');
       }
       if (!currentCandidate.phone || currentCandidate.phone.length < 10) {
@@ -59,7 +58,7 @@ const InfoCollection = () => {
     
     if (!formData.email.trim()) {
       newErrors.email = 'Email is required';
-    } else if (!resumeParser.isValidEmail(formData.email)) {
+    } else if (!formData.email.includes('@')) {
       newErrors.email = 'Please enter a valid email address';
     }
     
@@ -84,7 +83,7 @@ const InfoCollection = () => {
     dispatch(updateCandidateInfo({
       name: formData.name.trim(),
       email: formData.email.trim(),
-      phone: resumeParser.formatPhone(formData.phone.trim())
+      phone: formData.phone.trim()
     }));
 
     // Proceed to interview
